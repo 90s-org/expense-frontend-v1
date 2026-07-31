@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, Layers } from 'lucide-react';
 import { iconFor } from '../icons';
+import { categoryColor } from '../categoryColors';
 import IconPicker from './IconPicker';
 import { api, ApiError } from '../api';
 
-export default function CategorySection({ categories, setCategories }) {
+export default function CategorySection({ categories, setCategories, notify }) {
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('utensils');
   const [error, setError] = useState('');
@@ -26,6 +27,7 @@ export default function CategorySection({ categories, setCategories }) {
       setCategories((prev) => [...prev, created]);
       setName('');
       setIcon('utensils');
+      notify(`Category "${created.name}" added.`, 'success');
     } catch (err) {
       if (err instanceof ApiError && (err.status === 400 || err.status === 409)) {
         setError(err.message);
@@ -42,6 +44,7 @@ export default function CategorySection({ categories, setCategories }) {
     try {
       await api.deleteCategory(id);
       setCategories((prev) => prev.filter((c) => c.id !== id));
+      notify('Category deleted.', 'success');
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setDeleteError('This category has expenses and can’t be deleted.');
@@ -55,7 +58,12 @@ export default function CategorySection({ categories, setCategories }) {
 
   return (
     <section className="section">
-      <h2>Categories</h2>
+      <h2>
+        <span className="section__icon section__icon--green">
+          <Layers size={16} />
+        </span>
+        Categories
+      </h2>
 
       {categories.length === 0 ? (
         <p className="empty-state">No categories yet — add one below.</p>
@@ -63,8 +71,13 @@ export default function CategorySection({ categories, setCategories }) {
         <ul className="category-list">
           {categories.map((cat) => {
             const Icon = iconFor(cat.icon);
+            const { bg, fg } = categoryColor(cat.id);
             return (
-              <li key={cat.id} className="category-list__item">
+              <li
+                key={cat.id}
+                className="category-list__item"
+                style={{ background: bg, color: fg }}
+              >
                 <Icon size={18} />
                 <span>{cat.name}</span>
                 <button

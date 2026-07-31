@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pencil, Trash2, Check, X } from 'lucide-react';
 import { iconFor } from '../icons';
+import { categoryColor } from '../categoryColors';
 import { api, ApiError } from '../api';
 
 function formatCurrency(amount) {
@@ -17,6 +18,7 @@ export default function ExpenseRow({ expense, categories, onUpdated, onDeleted }
   const [busy, setBusy] = useState(false);
 
   const Icon = iconFor(expense.category_icon);
+  const { bg, fg } = categoryColor(expense.category_id);
 
   function cancelEdit() {
     setEditing(false);
@@ -110,13 +112,13 @@ export default function ExpenseRow({ expense, categories, onUpdated, onDeleted }
   return (
     <tr>
       <td>
-        <span className="category-cell">
-          <Icon size={16} />
+        <span className="category-badge" style={{ background: bg, color: fg }}>
+          <Icon size={14} />
           {expense.category_name}
         </span>
       </td>
       <td>{expense.expense_date.slice(0, 10)}</td>
-      <td>{formatCurrency(expense.amount)}</td>
+      <td className="amount-cell">{formatCurrency(expense.amount)}</td>
       <td>{expense.notes}</td>
       <td>
         <button type="button" className="icon-button" onClick={() => setEditing(true)} aria-label="Edit">

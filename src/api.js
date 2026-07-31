@@ -1,4 +1,7 @@
-const API_URL = import.meta.env.VITE_API_URL;
+// Defaults to relative paths so requests go through nginx's /api/ reverse
+// proxy in production. Set VITE_API_URL to hit a backend directly (e.g. for
+// local dev without nginx in front).
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 class ApiError extends Error {
   constructor(status, message) {
